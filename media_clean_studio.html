@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Media Clean Studio Pro — Local Provenance &amp; Signal Sanitizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip for instant client-side batch ZIP export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+            'glow': '0 8px 25px -4px rgba(79, 70, 229, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Clean custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+
+    /* Premium Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+
+    /* Checkered transparency pattern */
+    .checkerboard {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.16) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.16) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.16) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.16) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .dark .checkerboard {
+      background-color: #090d16;
+      background-image:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.1) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.1) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.1) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.1) 75%);
+    }
+
+    /* Hide scrollbar for clean horizontal mobile pill bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50/90 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-brand-600 selection:text-white min-h-screen flex flex-col pb-20 lg:pb-0 transition-colors duration-200">
+
+  <!-- Top Navigation Header (Light Mode Default, Refined SaaS Glassmorphism) -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-lg">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-15 sm:h-16 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand-600 via-indigo-600 to-violet-700 flex items-center justify-center text-white shadow-glow shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">Media Clean Studio</h1>
+            <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-brand-600 to-violet-600 text-white shadow-xs shrink-0">
+              PRO FREE
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden xs:block">Local C2PA/EXIF Stripper &amp; Signal Suite</p>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Local Sandbox Live Pill -->
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>100% On-Device</span>
+        </div>
+
+        <!-- Pro Unlimited Unlock Badge (All Paid Features Unlocked Free) -->
+        <button id="planInfoBtn" type="button" title="All Pro Studio features are unlocked free in this session"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/80 dark:bg-brand-500/10 hover:bg-brand-100/80 dark:hover:bg-brand-500/20 transition text-xs font-semibold text-brand-700 dark:text-brand-300">
+          <svg class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          <span class="hidden sm:inline">Pro Unlocked</span>
+          <span id="sessionProcessedBadge" class="font-mono text-[11px] bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded-md border border-brand-200/70 dark:border-slate-700 text-slate-700 dark:text-slate-200">0 cleaned</span>
+        </button>
+
+        <!-- Privacy & Architecture Modal Button -->
+        <button id="privacyInfoBtn" type="button"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-2xs transition"
+          title="Privacy & Architecture Specs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+
+        <!-- Light / Dark Mode Switcher (Starts in Light Mode) -->
+        <button id="themeToggleBtn" type="button"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-2xs transition text-xs font-medium"
+          title="Switch between Light and Dark Mode">
+          <!-- Shown in Dark Mode to switch to Light -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Shown in Light Mode to switch to Dark -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="themeLabel" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Workflow Step Progress & Zero-Egress Verification Strip -->
+  <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900/50">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <nav aria-label="Workflow Steps" class="flex items-center gap-2 sm:gap-4 text-xs whitespace-nowrap">
+        <div id="step1Indicator" class="flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400">
+          <span class="w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center text-[11px] font-bold">1</span>
+          <span>Import</span>
+        </div>
+        <svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <div id="step2Indicator" class="flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400">
+          <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-[11px] font-bold">2</span>
+          <span>Configure &amp; Sanitize</span>
+        </div>
+        <svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <div id="step3Indicator" class="flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400">
+          <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-[11px] font-bold">3</span>
+          <span>Verify &amp; Export</span>
+        </div>
+      </nav>
+
+      <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Server Upload: 0 Bytes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm w-auto pointer-events-none"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- Dropzone / File Importer -->
+    <section id="dropzoneSection" class="mb-5">
+      <div id="dropZone"
+        class="relative group rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 bg-white dark:bg-slate-900/70 p-6 sm:p-10 text-center transition-all cursor-pointer shadow-soft">
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+        <div id="dropzoneContent">
+          <div class="mx-auto w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3.5 group-hover:scale-105 transition-transform shadow-2xs">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+          </div>
+          <h2 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white mb-1">Drop images, tap to browse, or paste from clipboard</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl mx-auto mb-5 leading-relaxed">
+            Batch process up to <span class="font-semibold text-slate-700 dark:text-slate-200">10 PNG, JPG, or WebP</span> images locally.
+            Includes <span class="font-semibold text-brand-600 dark:text-brand-400">Pro Signal Controls, PSNR Fidelity Audit &amp; Batch ZIP</span> free.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <button id="browseBtn" type="button"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-glow transition">
+              Choose Images from Device
+            </button>
+            <button id="loadSampleBtn" type="button"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+              Test with C2PA/EXIF Sample
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOME SCREEN PRO SUITE SHOWCASE, HOW TO USE & SOCIAL MEDIA GUIDE -->
+    <section id="homeShowcaseSection" class="space-y-8 sm:space-y-12 pb-6">
+
+      <!-- Trust & Capability Highlights Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="text-xs font-bold text-brand-600 dark:text-brand-400">100% On-Device</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Zero cloud upload or logs</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">C2PA &amp; EXIF Strip</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Removes JUMBF &amp; XMP chunks</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="text-xs font-bold text-violet-600 dark:text-violet-400">PSNR Fidelity</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Up to ∞ dB exact pixel lock</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="text-xs font-bold text-amber-600 dark:text-amber-400">All Pro Free</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Batch ZIP &amp; signal suite</div>
+        </div>
+      </div>
+
+      <!-- 10 Professional High-Quality Features Grid -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 mb-1.5">
+              Enterprise Creator Toolkit
+            </span>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              10 Pro-Grade Features Included Free
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md">
+            Built for photographers, AI artists, and social media managers who demand full provenance hygiene without sacrificing visual sharpness.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Feature 1 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-xs mb-2.5">01</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">C2PA JUMBF Purger</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Detects and strips embedded Content Credentials (`caBX` &amp; `APP11` boxes) from PNG, JPEG, and WebP containers.</p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs mb-2.5">02</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">Zero-Pixel-Edit Mode</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Reconstructs pure raster frames while keeping 100% identical RGB pixel values and stripping camera/software EXIF.</p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs mb-2.5">03</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">Micro-Frequency Dither</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Applies imperceptible high-frequency chroma-luma LSB perturbation (0.2%–4.0%) to reduce fragile spatial watermark correlation.</p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center font-bold text-xs mb-2.5">04</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">Sub-Pixel Phase Shift</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Microscopic fractional resampling disrupts rigid pixel-grid periodicity without softening edges or textures.</p>
+          </div>
+
+          <!-- Feature 5 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold text-xs mb-2.5">05</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">Binary Chunk Inspector</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Hex-level parser audits `tEXt`, `iTXt`, `eXIf`, `XMP`, and GPS markers before and after cleaning.</p>
+          </div>
+
+          <!-- Feature 6 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-xs mb-2.5">06</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">40x Pixel Delta Heatmap</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Amplifies subtle pixel changes 40x so you can visually verify zero distortion or exact perturbation spread.</p>
+          </div>
+
+          <!-- Feature 7 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold text-xs mb-2.5">07</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">PSNR Fidelity Telemetry</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Real-time Peak Signal-to-Noise Ratio (dB) readout mathematically proves original image quality preservation.</p>
+          </div>
+
+          <!-- Feature 8 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs mb-2.5">08</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">10-File Batch + ZIP Export</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Sanitize up to 10 high-res assets simultaneously and bundle all clean outputs into a single `.zip` archive.</p>
+          </div>
+
+          <!-- Feature 9 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center font-bold text-xs mb-2.5">09</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">Format &amp; Retina Scaler</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Convert cleanly between PNG, JPEG, and WebP with custom filename suffixes and resolution scaling.</p>
+          </div>
+
+          <!-- Feature 10 -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft hover:border-brand-400 transition">
+            <div class="w-8 h-8 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold text-xs mb-2.5">10</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">JSON Audit &amp; Clipboard</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Copy cleaned images directly to clipboard for instant pasting or export JSON compliance reports.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Use Media Clean Studio (3-Step Creator Workflow) -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-soft space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Workflow Guide</span>
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">How Creators Use Media Clean Studio</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Import &amp; Inspect Tags</h3>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Select up to 10 PNG, JPG, or WebP files from your phone gallery, desktop, or clipboard (`Ctrl+V`). Our local binary scanner immediately reveals hidden GPS coordinates, camera serials, AI prompts, and C2PA manifests.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Pick Preset &amp; Sanitize</h3>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Choose <strong>Zero-Edit Strip</strong> to remove metadata without touching a single pixel, or <strong>Stealth Signal / Social Safe</strong> to add imperceptible micro-frequency dither and convert to WebP/JPEG before publishing.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Compare &amp; Export Clean</h3>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Drag the interactive Split Slider, check the <strong>40x Pixel Delta</strong> map and PSNR fidelity score, then download individual files, copy straight to clipboard, or export a batch ZIP archive.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Media Platform Compatibility & Metadata Guide -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 mb-1.5">
+              Platform Publishing Guide
+            </span>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Social Media Metadata &amp; Export Recommendations
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md">
+            Every social network handles EXIF, C2PA Content Credentials, and compression differently. Use these optimal settings before posting:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- Instagram & Threads -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Instagram &amp; Threads</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-400">Reads C2PA / IPTC</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Meta scans uploaded photos for C2PA manifests and IPTC tags (`trainedAlgorithmicMedia`) during upload to auto-apply "AI Info" labels.
+            </p>
+            <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+              Recommended: <strong>Stealth Signal</strong> • JPEG 95% • Strip C2PA/XMP
+            </div>
+          </div>
+
+          <!-- YouTube Thumbnails & Community -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">YouTube Thumbnails</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400">Max 2MB Limit</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              YouTube enforces a strict 2MB thumbnail cap and inspects XMP/C2PA provenance headers. Stripping bloated ICC/XMP chunks reduces file size while keeping razor-sharp text.
+            </p>
+            <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+              Recommended: <strong>Zero-Edit Strip</strong> • JPEG 95% or PNG
+            </div>
+          </div>
+
+          <!-- X (Twitter) -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">X (Twitter)</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">PNG &rarr; WebP/JPG</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              X re-compresses large uploads aggressively, which can introduce banding. Pre-cleaning and exporting in high-quality JPEG/WebP prevents double compression artifacts.
+            </p>
+            <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+              Recommended: <strong>Social Safe</strong> • WebP 88%–95%
+            </div>
+          </div>
+
+          <!-- TikTok Photo Mode -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">TikTok Photo Carousels</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-400">C2PA Partner</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              TikTok actively parses Content Credentials (C2PA) on uploaded still images and carousels. Clean your carousel batch in one click and export via ZIP.
+            </p>
+            <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+              Recommended: <strong>Stealth Signal</strong> • Batch ZIP Export
+            </div>
+          </div>
+
+          <!-- LinkedIn -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">LinkedIn</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400">C2PA Badge Display</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              LinkedIn displays a "Cr" (Content Credentials) badge on posts containing C2PA metadata. Sanitize client graphics and brand visuals before scheduling posts.
+            </p>
+            <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+              Recommended: <strong>Zero-Edit Strip</strong> • PNG Lossless
+            </div>
+          </div>
+
+          <!-- Pinterest & Facebook -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-soft space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pinterest &amp; Facebook</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">Privacy &amp; GPS Safe</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Protects creator privacy by wiping camera serials, device model tags, GPS location coordinates, and editing software history prior to Pin or Page upload.
+            </p>
+            <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+              Recommended: <strong>Social Safe</strong> • JPEG / WebP 95%
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Studio Workspace (Active when >= 1 file loaded) -->
+    <div id="studioWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+      <!-- LEFT / CONTROLS PANEL (4 cols on desktop) -->
+      <div id="controlsPanel" class="lg:col-span-4 space-y-4 sm:space-y-5">
+
+        <!-- Batch Queue Card -->
+        <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 shadow-soft">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Batch Queue</h3>
+              <span id="batchCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0 / 10</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="addMoreBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-500/25 transition">
+                + Add
+              </button>
+              <button id="clearAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div id="batchList" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto lg:max-h-56 pb-1 lg:pb-0">
+            <!-- Queue items populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Pro Sanitization & Signal Pipeline Card -->
+        <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 sm:p-5 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sanitization Pipeline</h3>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400">PRO SUITE</span>
+            </div>
+            <button id="resetPresetBtn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-brand-600 transition">Reset</button>
+          </div>
+
+          <!-- Quick Pro Presets -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+            <button type="button" data-preset="lossless" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs transition">
+              Zero-Edit Strip
+            </button>
+            <button type="button" data-preset="stealth" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+              Stealth Signal
+            </button>
+            <button type="button" data-preset="social" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+              Social Safe
+            </button>
+          </div>
+
+          <!-- Processing Mode Cards -->
+          <div class="space-y-2.5">
+            <!-- Mode 1: Strict Metadata & Re-encode Only -->
+            <label class="block cursor-pointer">
+              <input type="radio" name="cleanMode" value="strict" class="peer sr-only" checked />
+              <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 peer-checked:border-brand-600 dark:peer-checked:border-brand-500 peer-checked:bg-brand-50/50 dark:peer-checked:bg-brand-500/10 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Metadata &amp; Re-encode Only</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Zero Pixel Edit</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Strips EXIF, XMP, ICC, PNG ancillary chunks, and C2PA JUMBF manifests while preserving exact RGB pixel values.
+                </p>
+              </div>
+            </label>
+
+            <!-- Mode 2: Micro-Frequency / Pixel Perturbation -->
+            <label class="block cursor-pointer">
+              <input type="radio" name="cleanMode" value="perturbation" class="peer sr-only" />
+              <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 peer-checked:border-brand-600 dark:peer-checked:border-brand-500 peer-checked:bg-brand-50/50 dark:peer-checked:bg-brand-500/10 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Micro-Frequency Perturbation</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">Low Visual Impact</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Strips metadata plus applies imperceptible high-frequency dither &amp; sub-pixel phase shift to disrupt fragile spatial watermarks.
+                </p>
+              </div>
+            </label>
+          </div>
+
+          <!-- Pro Micro-Frequency Fine Tuning Drawer -->
+          <div id="perturbationControls" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3.5">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="intensitySlider" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Perturbation Amplitude</label>
+                <span id="intensityValueLabel" class="text-xs font-mono font-bold text-brand-600 dark:text-brand-400">0.6% (Imperceptible)</span>
+              </div>
+              <input id="intensitySlider" type="range" min="1" max="20" value="3"
+                class="w-full bg-slate-200 dark:bg-slate-800 rounded-lg" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+                <span>0.2% Ultra-Low</span>
+                <span>1.5% Balanced</span>
+                <span>4.0% Max</span>
+              </div>
+            </div>
+
+            <!-- Pro Signal Toggles (Unlocked Free) -->
+            <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-2 text-[11px]">
+              <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <input id="subpixelShiftToggle" type="checkbox" checked class="rounded text-brand-600 focus:ring-brand-500" />
+                <span class="font-medium text-slate-700 dark:text-slate-300">Sub-Pixel Phase</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <input id="chromaDitherToggle" type="checkbox" checked class="rounded text-brand-600 focus:ring-brand-500" />
+                <span class="font-medium text-slate-700 dark:text-slate-300">Chroma-Luma LSB</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Pro Export Settings: Container, Quality, Resolution Scale, Filename Suffix -->
+          <div class="space-y-3 pt-1">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="outputFormatSelect" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Output Format</label>
+                <select id="outputFormatSelect"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500">
+                  <option value="original">Match Original</option>
+                  <option value="image/png">PNG (Lossless)</option>
+                  <option value="image/jpeg">JPEG (Clean)</option>
+                  <option value="image/webp">WebP (Modern)</option>
+                </select>
+              </div>
+              <div>
+                <label for="qualitySelect" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Encoder Quality</label>
+                <select id="qualitySelect"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500">
+                  <option value="1.0">100% (Master)</option>
+                  <option value="0.95" selected>95% (Studio High)</option>
+                  <option value="0.88">88% (Balanced)</option>
+                  <option value="0.80">80% (Compact)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="resizeScaleSelect" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Resolution Scale</label>
+                <select id="resizeScaleSelect"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500">
+                  <option value="1" selected>100% (Original)</option>
+                  <option value="0.75">75% (Retina Web)</option>
+                  <option value="0.5">50% (Half Size)</option>
+                </select>
+              </div>
+              <div>
+                <label for="suffixInput" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Filename Suffix</label>
+                <input id="suffixInput" type="text" value="_clean" placeholder="_clean"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical Capability Note -->
+          <div class="p-3 rounded-xl bg-slate-100/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong class="text-slate-900 dark:text-white font-semibold">Technical Note:</strong>
+            Metadata removal (EXIF, XMP, C2PA manifests) is 100% deterministic via clean raster reconstruction. Micro-frequency perturbation reduces fragile spatial/frequency watermark correlation with negligible visual loss, though no filter guarantees immunity against every proprietary neural detector.
+          </div>
+
+          <!-- Desktop Action Buttons -->
+          <div class="pt-1 flex flex-col gap-2.5">
+            <button id="processCurrentBtn" type="button"
+              class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-glow transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Clean Selected Image</span>
+            </button>
+            <button id="processAllBtn" type="button"
+              class="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+              <span>Clean All in Batch</span>
+              <span id="batchProcessCount" class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-[11px] font-mono">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT / INSPECTION & EXPORT PANEL (8 cols on desktop) -->
+      <div id="previewPanel" class="lg:col-span-8 space-y-5">
+
+        <!-- Interactive Before / After Studio Card -->
+        <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-3.5 sm:p-5 shadow-soft">
+          <!-- Header & Mode Switcher -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm font-bold text-slate-900 dark:text-white truncate" id="activeFileName">image.png</span>
+              <span id="statusPill" class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">Pending Clean</span>
+            </div>
+
+            <!-- View Modes: Split Slider | Toggle | 40x Pixel Delta | Color Histogram -->
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200/80 dark:border-slate-800">
+              <button type="button" data-view="split" class="view-mode-btn shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs transition">
+                Split Slider
+              </button>
+              <button type="button" data-view="toggle" class="view-mode-btn shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                Before / After
+              </button>
+              <button type="button" data-view="diff" class="view-mode-btn shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" title="40x amplified pixel difference heatmap">
+                40x Pixel Delta
+              </button>
+            </div>
+          </div>
+
+          <!-- Comparison Viewport -->
+          <div id="comparisonStage"
+            class="relative w-full h-[300px] sm:h-[430px] rounded-xl overflow-hidden checkerboard border border-slate-200 dark:border-slate-800 select-none touch-none flex items-center justify-center">
+            <!-- Output Layer -->
+            <img id="afterImage" alt="Cleaned output preview" class="max-w-full max-h-full object-contain pointer-events-none select-none" />
+
+            <!-- Original Layer (Clipped in Split Mode) -->
+            <div id="beforeClipLayer" class="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
+              <img id="beforeImage" alt="Original input preview" class="max-w-full max-h-full object-contain pointer-events-none select-none" />
+            </div>
+
+            <!-- 40x Pixel Delta Canvas -->
+            <canvas id="diffCanvas" class="hidden max-w-full max-h-full object-contain pointer-events-none"></canvas>
+
+            <!-- Corner Labels -->
+            <div id="beforeBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-[10px] sm:text-[11px] font-mono font-semibold backdrop-blur-xs pointer-events-none">
+              ORIGINAL
+            </div>
+            <div id="afterBadge" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-brand-600/90 text-white text-[10px] sm:text-[11px] font-mono font-semibold backdrop-blur-xs pointer-events-none">
+              CLEANED
+            </div>
+
+            <!-- Interactive Split Divider -->
+            <div id="splitHandle" class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.65)] cursor-ew-resize flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-white text-slate-900 shadow-lg border border-slate-200 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3m8-6l3 3-3 3" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Toggle Button (Shown in Before/After Toggle View) -->
+          <div id="toggleHoldBar" class="hidden mt-3 flex items-center justify-center">
+            <button id="toggleCompareBtn" type="button"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              Viewing: <span id="toggleStateLabel" class="text-brand-600 dark:text-brand-400">Cleaned Output</span> — Tap to Flip
+            </button>
+          </div>
+
+          <!-- Pro Quality & Size Telemetry Bar (Includes PSNR Fidelity Score) -->
+          <div class="mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Resolution</span>
+                <span id="metaDimensions" class="font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5 block">—</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Original Size</span>
+                <span id="metaOrigSize" class="font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5 block">—</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cleaned Size</span>
+                <span id="metaCleanSize" class="font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 block">—</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80" title="Peak Signal-to-Noise Ratio measuring visual fidelity">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Visual Fidelity (PSNR)</span>
+                <span id="metaPsnrScore" class="font-mono font-bold text-brand-600 dark:text-brand-400 mt-0.5 block">—</span>
+              </div>
+            </div>
+
+            <!-- Export Actions: Single File, Copy to Clipboard, Batch ZIP -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <button id="downloadSingleBtn" type="button" disabled
+                class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Download Clean Image</span>
+              </button>
+
+              <div class="grid grid-cols-2 sm:flex items-center gap-2">
+                <button id="copyCleanImageBtn" type="button" disabled
+                  class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold transition flex items-center justify-center gap-1.5"
+                  title="Copy cleaned image directly to clipboard">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+
+                <button id="downloadZipBtn" type="button" disabled
+                  class="px-3.5 py-2.5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 disabled:opacity-40 disabled:pointer-events-none text-brand-700 dark:text-brand-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  title="Bundle all cleaned files into a single ZIP archive">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                  </svg>
+                  <span>Export ZIP</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deep Binary Metadata & Provenance Audit Card -->
+        <div id="auditPanel" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 sm:p-5 shadow-soft">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Container Metadata &amp; C2PA Provenance Audit</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Binary inspection of EXIF, XMP, ICC, PNG ancillary chunks, and C2PA JUMBF manifests</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="exportAuditJsonBtn" type="button"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition">
+                Copy Audit Report
+              </button>
+              <span id="metadataSummaryBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                0 chunks
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3 font-bold">Marker / Chunk</th>
+                  <th class="py-2.5 px-3 font-bold">Category</th>
+                  <th class="py-2.5 px-3 font-bold">Detected Signature</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="metadataTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/70 font-mono text-[11px]">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Quick-Action Dock (Only visible on small/mobile viewports when workspace is active) -->
+  <nav id="mobileBottomDock" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-3 py-2 shadow-lg">
+    <div class="grid grid-cols-4 gap-1.5 max-w-md mx-auto">
+      <button type="button" data-jump="controlsPanel" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <svg class="w-4 h-4 mb-0.5 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+        <span>Settings</span>
+      </button>
+      <button type="button" id="mobileCleanQuickBtn" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-brand-600 text-white text-[10px] font-bold shadow-xs">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>Clean Now</span>
+      </button>
+      <button type="button" data-jump="previewPanel" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <svg class="w-4 h-4 mb-0.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+        <span>Compare</span>
+      </button>
+      <button type="button" data-jump="auditPanel" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <svg class="w-4 h-4 mb-0.5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+        <span>Audit Tags</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Privacy & App Architecture Modal -->
+  <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Privacy &amp; Pro Studio Specs</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Client-Side Architecture &amp; App Wrapper Ready</p>
+          </div>
+        </div>
+        <button id="closePrivacyModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p>
+          <strong>1. 100% On-Device Execution:</strong> Binary chunk parsing (`DataView` / `ArrayBuffer`), pixel raster reconstruction (`HTMLCanvasElement`), PSNR calculation, and ZIP packaging (`JSZip`) happen strictly inside your browser's local sandbox.
+        </p>
+        <p>
+          <strong>2. Pro Features Unlocked Free:</strong> Enjoy unlimited cleans, sub-pixel phase shifting, chroma-luma LSB perturbation, PSNR quality verification, custom filename suffixes, and one-click batch ZIP archiving with zero paywalls.
+        </p>
+        <p>
+          <strong>3. Capacitor / Mobile Wrapper Ready:</strong> Decoupled `PlatformAdapter` hooks are pre-wired for `@capacitor/filesystem`, `@capacitor/share`, Electron, and offline PWA packaging.
+        </p>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button id="ackPrivacyModalBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+          Continue to Studio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MEDIA CLEAN STUDIO PRO — MODULAR CLIENT-SIDE ENGINE
+     * Default Light Mode, Mobile-First Layout, Pro Signal & Audit Suite
+     * ============================================================================
+     */
+
+    // --------------------------------------------------------------------------
+    // 1. Platform & Native Wrapper Adapter (Capacitor / Electron / Web)
+    // --------------------------------------------------------------------------
+    const PlatformAdapter = {
+      isNativeWrapper() {
+        return Boolean(window.Capacitor || window.__TAURI__ || window.electronAPI);
+      },
+      async triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+    };
+
+    // --------------------------------------------------------------------------
+    // 2. Deep Binary Container Metadata Inspector (JPEG / PNG / WebP)
+    // --------------------------------------------------------------------------
+    const MetadataInspector = {
+      decodeAscii(bytes, start, length) {
+        let out = '';
+        const end = Math.min(bytes.length, start + length);
+        for (let i = start; i < end; i++) {
+          const c = bytes[i];
+          out += (c >= 32 && c <= 126) ? String.fromCharCode(c) : '.';
+        }
+        return out;
+      },
+
+      containsKeyword(text, keywords) {
+        const lower = text.toLowerCase();
+        return keywords.find(k => lower.includes(k)) || null;
+      },
+
+      async inspect(arrayBuffer, mimeType) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+        const findings = [];
+
+        try {
+          if (mimeType === 'image/png' || (bytes[0] === 0x89 && bytes[1] === 0x50)) {
+            this._parsePNG(bytes, view, findings);
+          } else if (mimeType === 'image/jpeg' || (bytes[0] === 0xFF && bytes[1] === 0xD8)) {
+            this._parseJPEG(bytes, view, findings);
+          } else if (mimeType === 'image/webp' || (this.decodeAscii(bytes, 0, 4) === 'RIFF' && this.decodeAscii(bytes, 8, 4) === 'WEBP')) {
+            this._parseWebP(bytes, view, findings);
+          }
+        } catch (err) {
+          findings.push({
+            marker: 'PARSER_WARN',
+            category: 'Container Note',
+            preview: 'Partial container structure encountered; raster rebuild will strip all non-pixel data.',
+            risk: 'medium'
+          });
+        }
+
+        // Deep signature scan for C2PA / Content Credentials / AI generator tags
+        const fullSample = this.decodeAscii(bytes, 0, Math.min(bytes.length, 65536));
+        const c2paMatch = this.containsKeyword(fullSample, [
+          'c2pa', 'jumbf', 'jumb', 'c2pa.assertions', 'stds.iptc', 'adobe:docid',
+          'midjourney', 'dall-e', 'stable diffusion', 'comfyui', 'firefly', 'trainedalgorithmicmedia'
+        ]);
+        if (c2paMatch && !findings.some(f => f.category.includes('C2PA') || f.preview.toLowerCase().includes(c2paMatch))) {
+          findings.push({
+            marker: 'SIG_SCAN',
+            category: 'C2PA / AI Provenance',
+            preview: `Embedded provenance signature matched: "${c2paMatch}"`,
+            risk: 'high'
+          });
+        }
+
+        return findings;
+      },
+
+      _parsePNG(bytes, view, findings) {
+        let offset = 8;
+        const ancillaryStripList = ['tEXt', 'iTXt', 'zTXt', 'eXIf', 'caBX', 'iCCP', 'tIME', 'pHYs'];
+        while (offset + 8 <= bytes.length) {
+          const length = view.getUint32(offset, false);
+          const type = this.decodeAscii(bytes, offset + 4, 4);
+          if (offset + 12 + length > bytes.length) break;
+
+          if (ancillaryStripList.includes(type)) {
+            const snippet = this.decodeAscii(bytes, offset + 8, Math.min(length, 95));
+            const isProvenance = /c2pa|xml|xmp|prompt|parameters|software|exif|adobe|creator/i.test(snippet) || type === 'eXIf' || type === 'caBX';
+            findings.push({
+              marker: `PNG [${type}]`,
+              category: type === 'caBX' ? 'C2PA Manifest Box' : (type === 'eXIf' ? 'EXIF Metadata' : (isProvenance ? 'XMP / AI Prompt Tag' : 'Ancillary Chunk')),
+              preview: `${length} bytes — "${snippet.replace(/\.+/g, ' ').trim().slice(0, 75) || 'Binary payload'}"`,
+              risk: isProvenance ? 'high' : 'medium'
+            });
+          }
+          if (type === 'IEND') break;
+          offset += 12 + length;
+        }
+      },
+
+      _parseJPEG(bytes, view, findings) {
+        let offset = 2;
+        while (offset + 4 <= bytes.length) {
+          if (bytes[offset] !== 0xFF) break;
+          const marker = bytes[offset + 1];
+          if (marker === 0xDA || marker === 0xD9) break;
+          const segLen = view.getUint16(offset + 2, false);
+          if (offset + 2 + segLen > bytes.length) break;
+
+          const headerStr = this.decodeAscii(bytes, offset + 4, Math.min(segLen - 2, 85));
+          if (marker >= 0xE0 && marker <= 0xEF) {
+            const appName = `APP${marker - 0xE0}`;
+            let category = 'Application Segment';
+            let risk = 'medium';
+
+            if (headerStr.startsWith('Exif')) {
+              category = 'EXIF Camera / Software';
+              risk = 'high';
+            } else if (headerStr.includes('http://ns.adobe.com/xap') || headerStr.includes('XMP')) {
+              category = 'Adobe XMP / Provenance';
+              risk = 'high';
+            } else if (marker === 0xEB || headerStr.toLowerCase().includes('c2pa') || headerStr.toLowerCase().includes('jumb')) {
+              category = 'C2PA JUMBF Segment';
+              risk = 'high';
+            } else if (headerStr.startsWith('ICC_PROFILE')) {
+              category = 'ICC Color Profile';
+              risk = 'low';
+            } else if (headerStr.startsWith('JFIF')) {
+              offset += 2 + segLen;
+              continue;
+            }
+
+            findings.push({
+              marker: `JPEG [${appName}]`,
+              category,
+              preview: `${segLen} bytes — "${headerStr.replace(/\.+/g, ' ').trim().slice(0, 75)}"`,
+              risk
+            });
+          } else if (marker === 0xFE) {
+            findings.push({
+              marker: 'JPEG [COM]',
+              category: 'Comment Metadata',
+              preview: `${segLen} bytes — "${headerStr.replace(/\.+/g, ' ').trim().slice(0, 75)}"`,
+              risk: 'medium'
+            });
+          }
+          offset += 2 + segLen;
+        }
+      },
+
+      _parseWebP(bytes, view, findings) {
+        let offset = 12;
+        while (offset + 8 <= bytes.length) {
+          const fourCC = this.decodeAscii(bytes, offset, 4);
+          const chunkSize = view.getUint32(offset + 4, true);
+          if (['EXIF', 'XMP ', 'ICCP', 'C2PA', 'JUMB'].includes(fourCC)) {
+            const snippet = this.decodeAscii(bytes, offset + 8, Math.min(chunkSize, 85));
+            findings.push({
+              marker: `WEBP [${fourCC.trim()}]`,
+              category: fourCC.includes('C2PA') || fourCC.includes('JUMB') ? 'C2PA Provenance Chunk' : `${fourCC.trim()} Metadata`,
+              preview: `${chunkSize} bytes — "${snippet.replace(/\.+/g, ' ').trim().slice(0, 75)}"`,
+              risk: 'high'
+            });
+          }
+          offset += 8 + chunkSize + (chunkSize % 2);
+        }
+      }
+    };
+
+    // --------------------------------------------------------------------------
+    // 3. Pro Image Sanitization, Signal Perturbation & PSNR Quality Engine
+    // --------------------------------------------------------------------------
+    const ImageSanitizer = {
+      async cleanImage(item, options) {
+        const {
+          mode,
+          intensityLevel,
+          subpixelShift,
+          chromaDither,
+          outputFormat,
+          quality,
+          scale,
+          suffix
+        } = options;
+
+        const img = await this._loadImage(item.originalUrl);
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        const targetMime = outputFormat === 'original' ? item.mimeType : outputFormat;
+
+        if (targetMime === 'image/jpeg') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        // Capture reference pixels for PSNR calculation
+        ctx.drawImage(img, 0, 0, width, height);
+        const refData = new Uint8ClampedArray(ctx.getImageData(0, 0, width, height).data);
+
+        if (mode === 'perturbation') {
+          const amp = intensityLevel / 20; // 0.05 -> 1.0
+
+          // 1. Sub-pixel micro-resampling phase shift (optional toggle)
+          if (subpixelShift) {
+            const microScale = 1 + (0.0014 * amp);
+            const sw = Math.max(1, Math.round(width * microScale));
+            const sh = Math.max(1, Math.round(height * microScale));
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = sw;
+            tempCanvas.height = sh;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.imageSmoothingEnabled = true;
+            tCtx.imageSmoothingQuality = 'high';
+            tCtx.drawImage(img, 0, 0, sw, sh);
+
+            if (targetMime === 'image/jpeg') {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, width, height);
+            } else {
+              ctx.clearRect(0, 0, width, height);
+            }
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(tempCanvas, 0, 0, width, height);
+          }
+
+          // 2. Zero-mean high-frequency chroma-luma LSB dither (optional toggle)
+          if (chromaDither) {
+            const imageData = ctx.getImageData(0, 0, width, height);
+            const data = imageData.data;
+            const maxDelta = Math.max(1, Math.round(amp * 4.5));
+
+            let seed = (width * 73856093) ^ (height * 19349663) ^ Date.now();
+            const nextRand = () => {
+              seed |= 0;
+              seed = seed + 0x6D2B79F5 | 0;
+              let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+              t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+              return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+
+            for (let y = 0; y < height; y++) {
+              const rowParity = (y & 1) === 0 ? 1 : -1;
+              for (let x = 0; x < width; x++) {
+                const idx = (y * width + x) * 4;
+                if (data[idx + 3] === 0) continue;
+
+                const colParity = (x & 1) === 0 ? 1 : -1;
+                const checker = rowParity * colParity;
+                const jitter = Math.round((nextRand() - 0.5) * 2 * maxDelta) + (checker * (maxDelta > 2 ? 1 : 0));
+
+                data[idx] = Math.min(255, Math.max(0, data[idx] + jitter));
+                data[idx + 1] = Math.min(255, Math.max(0, data[idx + 1] - (jitter >> 1)));
+                data[idx + 2] = Math.min(255, Math.max(0, data[idx + 2] + jitter));
+              }
+            }
+            ctx.putImageData(imageData, 0, 0);
+          }
+        }
+
+        // Compute PSNR visual fidelity score between clean canvas and reference
+        const outData = ctx.getImageData(0, 0, width, height).data;
+        const psnrText = this._computePSNR(refData, outData);
+
+        const cleanedBlob = await new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), targetMime, parseFloat(quality));
+        });
+
+        const cleanedUrl = URL.createObjectURL(cleanedBlob);
+        const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+        const baseName = item.name.replace(/\.[^/.]+$/, '');
+        const safeSuffix = (suffix || '_clean').replace(/[^a-zA-Z0-9_-]/g, '');
+        const cleanedName = `${baseName}${safeSuffix}.${extMap[targetMime] || 'png'}`;
+
+        return {
+          cleanedBlob,
+          cleanedUrl,
+          cleanedName,
+          cleanedSize: cleanedBlob.size,
+          cleanedMime: targetMime,
+          width,
+          height,
+          psnrText
+        };
+      },
+
+      _computePSNR(bufA, bufB) {
+        let mseSum = 0;
+        let count = 0;
+        for (let i = 0; i < bufA.length; i += 4) {
+          const dr = bufA[i] - bufB[i];
+          const dg = bufA[i + 1] - bufB[i + 1];
+          const db = bufA[i + 2] - bufB[i + 2];
+          mseSum += (dr * dr + dg * dg + db * db) / 3;
+          count++;
+        }
+        const mse = mseSum / Math.max(1, count);
+        if (mse === 0) return '∞ dB (Exact)';
+        const psnr = 10 * Math.log10((255 * 255) / mse);
+        return `${psnr.toFixed(1)} dB`;
+      },
+
+      async renderPixelDelta(origUrl, cleanUrl, diffCanvas) {
+        const [imgA, imgB] = await Promise.all([
+          this._loadImage(origUrl),
+          this._loadImage(cleanUrl)
+        ]);
+        const w = imgB.naturalWidth;
+        const h = imgB.naturalHeight;
+        diffCanvas.width = w;
+        diffCanvas.height = h;
+
+        const cA = document.createElement('canvas');
+        cA.width = w; cA.height = h;
+        const ctxA = cA.getContext('2d');
+        ctxA.drawImage(imgA, 0, 0, w, h);
+
+        const cB = document.createElement('canvas');
+        cB.width = w; cB.height = h;
+        const ctxB = cB.getContext('2d');
+        ctxB.drawImage(imgB, 0, 0, w, h);
+
+        const dA = ctxA.getImageData(0, 0, w, h).data;
+        const dB = ctxB.getImageData(0, 0, w, h).data;
+        const outCtx = diffCanvas.getContext('2d');
+        const outImg = outCtx.createImageData(w, h);
+        const out = outImg.data;
+
+        for (let i = 0; i < dA.length; i += 4) {
+          const dr = Math.abs(dA[i] - dB[i]) * 40;
+          const dg = Math.abs(dA[i + 1] - dB[i + 1]) * 40;
+          const db = Math.abs(dA[i + 2] - dB[i + 2]) * 40;
+          out[i] = Math.min(255, dr + 15);
+          out[i + 1] = Math.min(255, dg + 18);
+          out[i + 2] = Math.min(255, db + 32);
+          out[i + 3] = 255;
+        }
+        outCtx.putImageData(outImg, 0, 0);
+      },
+
+      _loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+    };
+
+    // --------------------------------------------------------------------------
+    // 4. Application State & UI Controller
+    // --------------------------------------------------------------------------
+    const AppState = {
+      items: [],
+      activeId: null,
+      viewMode: 'split',
+      splitPercent: 50,
+      toggleShowingOriginal: false,
+      totalCleanedSession: 0,
+      MAX_BATCH: 10
+    };
+
+    const els = {
+      dropZone: document.getElementById('dropZone'),
+      homeShowcaseSection: document.getElementById('homeShowcaseSection'),
+      fileInput: document.getElementById('fileInput'),
+      browseBtn: document.getElementById('browseBtn'),
+      loadSampleBtn: document.getElementById('loadSampleBtn'),
+      studioWorkspace: document.getElementById('studioWorkspace'),
+      mobileBottomDock: document.getElementById('mobileBottomDock'),
+      batchList: document.getElementById('batchList'),
+      batchCountBadge: document.getElementById('batchCountBadge'),
+      batchProcessCount: document.getElementById('batchProcessCount'),
+      sessionProcessedBadge: document.getElementById('sessionProcessedBadge'),
+      addMoreBtn: document.getElementById('addMoreBtn'),
+      clearAllBtn: document.getElementById('clearAllBtn'),
+      resetPresetBtn: document.getElementById('resetPresetBtn'),
+      perturbationControls: document.getElementById('perturbationControls'),
+      intensitySlider: document.getElementById('intensitySlider'),
+      intensityValueLabel: document.getElementById('intensityValueLabel'),
+      subpixelShiftToggle: document.getElementById('subpixelShiftToggle'),
+      chromaDitherToggle: document.getElementById('chromaDitherToggle'),
+      outputFormatSelect: document.getElementById('outputFormatSelect'),
+      qualitySelect: document.getElementById('qualitySelect'),
+      resizeScaleSelect: document.getElementById('resizeScaleSelect'),
+      suffixInput: document.getElementById('suffixInput'),
+      processCurrentBtn: document.getElementById('processCurrentBtn'),
+      processAllBtn: document.getElementById('processAllBtn'),
+      mobileCleanQuickBtn: document.getElementById('mobileCleanQuickBtn'),
+      activeFileName: document.getElementById('activeFileName'),
+      statusPill: document.getElementById('statusPill'),
+      comparisonStage: document.getElementById('comparisonStage'),
+      beforeClipLayer: document.getElementById('beforeClipLayer'),
+      beforeImage: document.getElementById('beforeImage'),
+      afterImage: document.getElementById('afterImage'),
+      diffCanvas: document.getElementById('diffCanvas'),
+      splitHandle: document.getElementById('splitHandle'),
+      beforeBadge: document.getElementById('beforeBadge'),
+      afterBadge: document.getElementById('afterBadge'),
+      toggleHoldBar: document.getElementById('toggleHoldBar'),
+      toggleCompareBtn: document.getElementById('toggleCompareBtn'),
+      toggleStateLabel: document.getElementById('toggleStateLabel'),
+      metaDimensions: document.getElementById('metaDimensions'),
+      metaOrigSize: document.getElementById('metaOrigSize'),
+      metaCleanSize: document.getElementById('metaCleanSize'),
+      metaPsnrScore: document.getElementById('metaPsnrScore'),
+      downloadSingleBtn: document.getElementById('downloadSingleBtn'),
+      copyCleanImageBtn: document.getElementById('copyCleanImageBtn'),
+      downloadZipBtn: document.getElementById('downloadZipBtn'),
+      exportAuditJsonBtn: document.getElementById('exportAuditJsonBtn'),
+      metadataSummaryBadge: document.getElementById('metadataSummaryBadge'),
+      metadataTableBody: document.getElementById('metadataTableBody'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      themeLabel: document.getElementById('themeLabel'),
+      privacyInfoBtn: document.getElementById('privacyInfoBtn'),
+      planInfoBtn: document.getElementById('planInfoBtn'),
+      privacyModal: document.getElementById('privacyModal'),
+      closePrivacyModalBtn: document.getElementById('closePrivacyModalBtn'),
+      ackPrivacyModalBtn: document.getElementById('ackPrivacyModalBtn'),
+      step1Indicator: document.getElementById('step1Indicator'),
+      step2Indicator: document.getElementById('step2Indicator'),
+      step3Indicator: document.getElementById('step3Indicator'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    function showToast(message, type = 'info') {
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        warn: 'bg-amber-900 text-amber-50 border-amber-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-200 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      els.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return '—';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function updateStepIndicators() {
+      const hasItems = AppState.items.length > 0;
+      const activeItem = AppState.items.find(i => i.id === AppState.activeId);
+      const isCleaned = Boolean(activeItem && activeItem.cleanedUrl);
+
+      const activateStep = (el, active) => {
+        const badge = el.querySelector('span');
+        if (active) {
+          el.className = 'flex items-center gap-1.5 font-bold text-brand-600 dark:text-brand-400';
+          badge.className = 'w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center text-[11px] font-bold';
+        } else {
+          el.className = 'flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400';
+          badge.className = 'w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-[11px] font-bold';
+        }
+      };
+
+      activateStep(els.step1Indicator, true);
+      activateStep(els.step2Indicator, hasItems);
+      activateStep(els.step3Indicator, isCleaned);
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. File Ingestion & Synthetic C2PA Generator
+    // --------------------------------------------------------------------------
+    async function ingestFiles(fileList) {
+      const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
+      const incoming = Array.from(fileList).filter(f => validTypes.includes(f.type));
+
+      if (incoming.length === 0) {
+        showToast('Please select valid PNG, JPG, or WebP images.', 'warn');
+        return;
+      }
+
+      const availableSlots = AppState.MAX_BATCH - AppState.items.length;
+      if (availableSlots <= 0) {
+        showToast('Batch limit of 10 images reached. Clear or remove items first.', 'warn');
+        return;
+      }
+
+      const filesToLoad = incoming.slice(0, availableSlots);
+      for (const file of filesToLoad) {
+        const arrayBuffer = await file.arrayBuffer();
+        const originalUrl = URL.createObjectURL(file);
+        const metadataFindings = await MetadataInspector.inspect(arrayBuffer, file.type);
+
+        const dims = await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+          img.onerror = () => resolve({ width: 0, height: 0 });
+          img.src = originalUrl;
+        });
+
+        const item = {
+          id: `media_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name || `pasted_image_${Date.now()}.png`,
+          mimeType: file.type,
+          originalSize: file.size,
+          originalUrl,
+          width: dims.width,
+          height: dims.height,
+          metadataFindings,
+          cleanedBlob: null,
+          cleanedUrl: null,
+          cleanedName: null,
+          cleanedSize: null,
+          cleanedWidth: null,
+          cleanedHeight: null,
+          cleanedMode: null,
+          psnrText: null
+        };
+
+        AppState.items.push(item);
+        if (!AppState.activeId) AppState.activeId = item.id;
+      }
+
+      renderAll();
+      showToast(`Loaded ${filesToLoad.length} image${filesToLoad.length > 1 ? 's' : ''} locally.`, 'success');
+    }
+
+    async function generateSyntheticSample() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 680;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1024, 680);
+      grad.addColorStop(0, '#312e81');
+      grad.addColorStop(0.5, '#4f46e5');
+      grad.addColorStop(1, '#0d9488');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 680);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.beginPath();
+      ctx.arc(760, 210, 190, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 34px Inter, sans-serif';
+      ctx.fillText('AI PROVENANCE SAMPLE ASSET', 64, 115);
+      ctx.font = '500 18px JetBrains Mono, monospace';
+      ctx.fillStyle = 'rgba(224, 231, 255, 0.9)';
+      ctx.fillText('Injected Chunks: PNG [tEXt] Software, [iTXt] XMP, [caBX] C2PA JUMBF', 64, 155);
+
+      const baseBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      const baseBuf = await baseBlob.arrayBuffer();
+      const baseBytes = new Uint8Array(baseBuf);
+
+      const crcTable = (() => {
+        const table = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          table[n] = c;
+        }
+        return table;
+      })();
+
+      const makeChunk = (typeStr, payloadStr) => {
+        const encoder = new TextEncoder();
+        const typeBytes = encoder.encode(typeStr);
+        const dataBytes = encoder.encode(payloadStr);
+        const chunk = new Uint8Array(12 + dataBytes.length);
+        const dv = new DataView(chunk.buffer);
+        dv.setUint32(0, dataBytes.length, false);
+        chunk.set(typeBytes, 4);
+        chunk.set(dataBytes, 8);
+
+        let crc = 0xFFFFFFFF;
+        for (let i = 4; i < 8 + dataBytes.length; i++) {
+          crc = crcTable[(crc ^ chunk[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        dv.setUint32(8 + dataBytes.length, (crc ^ 0xFFFFFFFF) >>> 0, false);
+        return chunk;
+      };
+
+      const chunk1 = makeChunk('tEXt', 'Software\0Generative Studio Pro v5.0 (AI Synthesis)');
+      const chunk2 = makeChunk('iTXt', 'XML:com.adobe.xmp\0\0\0\0<x:xmpmeta><rdf:Description c2pa:manifest="urn:uuid:7c91-c2pa-provenance"/></x:xmpmeta>');
+      const chunk3 = makeChunk('caBX', 'jumb\0c2pa.assertions\0c2pa.actions: c2pa.created (trainedAlgorithmicMedia)');
+
+      const headPart = baseBytes.slice(0, baseBytes.length - 12);
+      const iendPart = baseBytes.slice(baseBytes.length - 12);
+      const combined = new Uint8Array(headPart.length + chunk1.length + chunk2.length + chunk3.length + iendPart.length);
+      let pos = 0;
+      for (const part of [headPart, chunk1, chunk2, chunk3, iendPart]) {
+        combined.set(part, pos);
+        pos += part.length;
+      }
+
+      const sampleFile = new File([combined], 'studio_ai_c2pa_sample.png', { type: 'image/png' });
+      await ingestFiles([sampleFile]);
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. Pro Presets & Sanitization Execution
+    // --------------------------------------------------------------------------
+    function applyPreset(presetName) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === presetName;
+        btn.className = active
+          ? 'preset-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs transition'
+          : 'preset-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+
+      const strictRadio = document.querySelector('input[name="cleanMode"][value="strict"]');
+      const perturbRadio = document.querySelector('input[name="cleanMode"][value="perturbation"]');
+
+      if (presetName === 'lossless') {
+        strictRadio.checked = true;
+        els.perturbationControls.classList.add('hidden');
+        els.outputFormatSelect.value = 'original';
+        els.qualitySelect.value = '1.0';
+        els.resizeScaleSelect.value = '1';
+      } else if (presetName === 'stealth') {
+        perturbRadio.checked = true;
+        els.perturbationControls.classList.remove('hidden');
+        els.intensitySlider.value = '3';
+        els.intensityValueLabel.textContent = '0.6% (Imperceptible)';
+        els.subpixelShiftToggle.checked = true;
+        els.chromaDitherToggle.checked = true;
+        els.outputFormatSelect.value = 'original';
+        els.qualitySelect.value = '0.95';
+        els.resizeScaleSelect.value = '1';
+      } else if (presetName === 'social') {
+        perturbRadio.checked = true;
+        els.perturbationControls.classList.remove('hidden');
+        els.intensitySlider.value = '4';
+        els.intensityValueLabel.textContent = '0.8% (Imperceptible)';
+        els.outputFormatSelect.value = 'image/webp';
+        els.qualitySelect.value = '0.88';
+        els.resizeScaleSelect.value = '1';
+      }
+    }
+
+    function getSelectedCleanOptions() {
+      const mode = document.querySelector('input[name="cleanMode"]:checked').value;
+      return {
+        mode,
+        intensityLevel: parseInt(els.intensitySlider.value, 10),
+        subpixelShift: els.subpixelShiftToggle.checked,
+        chromaDither: els.chromaDitherToggle.checked,
+        outputFormat: els.outputFormatSelect.value,
+        quality: els.qualitySelect.value,
+        scale: parseFloat(els.resizeScaleSelect.value),
+        suffix: els.suffixInput.value
+      };
+    }
+
+    async function processSingleItem(item) {
+      const options = getSelectedCleanOptions();
+      const result = await ImageSanitizer.cleanImage(item, options);
+
+      if (item.cleanedUrl) URL.revokeObjectURL(item.cleanedUrl);
+
+      item.cleanedBlob = result.cleanedBlob;
+      item.cleanedUrl = result.cleanedUrl;
+      item.cleanedName = result.cleanedName;
+      item.cleanedSize = result.cleanedSize;
+      item.cleanedWidth = result.width;
+      item.cleanedHeight = result.height;
+      item.cleanedMode = options.mode;
+      item.psnrText = result.psnrText;
+
+      AppState.totalCleanedSession++;
+      els.sessionProcessedBadge.textContent = `${AppState.totalCleanedSession} cleaned`;
+    }
+
+    async function handleCleanCurrent() {
+      const item = AppState.items.find(i => i.id === AppState.activeId);
+      if (!item) return;
+
+      els.processCurrentBtn.disabled = true;
+      els.processCurrentBtn.querySelector('span').textContent = 'Sanitizing...';
+
+      try {
+        await processSingleItem(item);
+        renderAll();
+        showToast(`Sanitized "${item.name}" (${item.psnrText} fidelity).`, 'success');
+      } finally {
+        els.processCurrentBtn.disabled = false;
+        els.processCurrentBtn.querySelector('span').textContent = 'Clean Selected Image';
+      }
+    }
+
+    async function handleCleanAll() {
+      if (AppState.items.length === 0) return;
+
+      els.processAllBtn.disabled = true;
+      try {
+        for (const item of AppState.items) {
+          await processSingleItem(item);
+        }
+        renderAll();
+        showToast(`Sanitized all ${AppState.items.length} images in batch.`, 'success');
+      } finally {
+        els.processAllBtn.disabled = false;
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. Rendering & Interactive Comparison
+    // --------------------------------------------------------------------------
+    function renderAll() {
+      const hasItems = AppState.items.length > 0;
+      els.studioWorkspace.classList.toggle('hidden', !hasItems);
+      if (els.homeShowcaseSection) {
+        els.homeShowcaseSection.classList.toggle('hidden', hasItems);
+      }
+      els.mobileBottomDock.classList.toggle('hidden', !hasItems);
+
+      if (hasItems) {
+        els.dropZone.classList.remove('p-6', 'sm:p-10');
+        els.dropZone.classList.add('p-4');
+      } else {
+        els.dropZone.classList.add('p-6', 'sm:p-10');
+        els.dropZone.classList.remove('p-4');
+      }
+
+      els.batchCountBadge.textContent = `${AppState.items.length} / ${AppState.MAX_BATCH}`;
+      els.batchProcessCount.textContent = AppState.items.length;
+
+      renderBatchList();
+      renderActiveItem();
+      updateStepIndicators();
+    }
+
+    function renderBatchList() {
+      els.batchList.innerHTML = '';
+      AppState.items.forEach((item) => {
+        const isActive = item.id === AppState.activeId;
+        const card = document.createElement('div');
+        card.className = `shrink-0 w-44 lg:w-full flex items-center justify-between gap-2 p-2 rounded-xl border cursor-pointer transition ${
+          isActive
+            ? 'border-brand-600 dark:border-brand-500 bg-brand-50/70 dark:bg-brand-500/15 shadow-2xs'
+            : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${item.originalUrl}" alt="" class="w-10 h-10 rounded-lg object-cover bg-slate-200 dark:bg-slate-800 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">${item.name}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[10px] font-mono text-slate-400">${formatBytes(item.originalSize)}</span>
+                ${
+                  item.cleanedUrl
+                    ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">CLEAN</span>'
+                    : `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400">${item.metadataFindings.length} TAGS</span>`
+                }
+              </div>
+            </div>
+          </div>
+          <button type="button" data-remove="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition" title="Remove">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('[data-remove]');
+          if (removeBtn) {
+            removeItem(item.id);
+            return;
+          }
+          AppState.activeId = item.id;
+          renderAll();
+        });
+
+        els.batchList.appendChild(card);
+      });
+    }
+
+    function removeItem(id) {
+      const idx = AppState.items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const [removed] = AppState.items.splice(idx, 1);
+      URL.revokeObjectURL(removed.originalUrl);
+      if (removed.cleanedUrl) URL.revokeObjectURL(removed.cleanedUrl);
+
+      if (AppState.activeId === id) {
+        AppState.activeId = AppState.items[0]?.id || null;
+      }
+      renderAll();
+    }
+
+    async function renderActiveItem() {
+      const item = AppState.items.find(i => i.id === AppState.activeId);
+      if (!item) return;
+
+      els.activeFileName.textContent = item.name;
+      const outW = item.cleanedWidth || item.width;
+      const outH = item.cleanedHeight || item.height;
+      els.metaDimensions.textContent = `${outW} × ${outH}`;
+      els.metaOrigSize.textContent = formatBytes(item.originalSize);
+      els.metaCleanSize.textContent = item.cleanedSize ? formatBytes(item.cleanedSize) : 'Pending';
+      els.metaPsnrScore.textContent = item.psnrText || '—';
+
+      if (item.cleanedUrl) {
+        els.statusPill.textContent = item.cleanedMode === 'perturbation' ? 'Cleaned + Perturbed' : 'Cleaned (Zero Edit)';
+        els.statusPill.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400';
+      } else {
+        els.statusPill.textContent = 'Pending Clean';
+        els.statusPill.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400';
+      }
+
+      els.beforeImage.src = item.originalUrl;
+      els.afterImage.src = item.cleanedUrl || item.originalUrl;
+
+      const isCleaned = Boolean(item.cleanedUrl);
+      els.downloadSingleBtn.disabled = !isCleaned;
+      els.copyCleanImageBtn.disabled = !isCleaned;
+
+      const anyCleaned = AppState.items.some(i => Boolean(i.cleanedUrl));
+      els.downloadZipBtn.disabled = !anyCleaned;
+
+      if (AppState.viewMode === 'diff') {
+        await ImageSanitizer.renderPixelDelta(item.originalUrl, item.cleanedUrl || item.originalUrl, els.diffCanvas);
+      }
+
+      applyComparisonLayout();
+      renderMetadataTable(item);
+    }
+
+    function applyComparisonLayout() {
+      const mode = AppState.viewMode;
+      const item = AppState.items.find(i => i.id === AppState.activeId);
+      const hasCleaned = Boolean(item && item.cleanedUrl);
+
+      els.diffCanvas.classList.toggle('hidden', mode !== 'diff');
+      els.beforeClipLayer.classList.toggle('hidden', mode === 'diff');
+      els.afterImage.classList.toggle('hidden', mode === 'diff');
+      els.splitHandle.classList.toggle('hidden', mode !== 'split');
+      els.toggleHoldBar.classList.toggle('hidden', mode !== 'toggle');
+
+      if (mode === 'split') {
+        const pct = AppState.splitPercent;
+        els.beforeClipLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        els.splitHandle.style.left = `${pct}%`;
+        els.beforeBadge.classList.remove('hidden');
+        els.beforeBadge.textContent = 'ORIGINAL';
+        els.afterBadge.classList.remove('hidden');
+        els.afterBadge.textContent = hasCleaned ? 'CLEANED' : 'PREVIEW';
+      } else if (mode === 'toggle') {
+        const showOrig = AppState.toggleShowingOriginal;
+        els.beforeClipLayer.style.clipPath = showOrig ? 'inset(0 0 0 0)' : 'inset(0 100% 0 0)';
+        els.beforeBadge.classList.toggle('hidden', !showOrig);
+        els.beforeBadge.textContent = 'ORIGINAL';
+        els.afterBadge.classList.toggle('hidden', showOrig);
+        els.toggleStateLabel.textContent = showOrig ? 'Original Input' : (hasCleaned ? 'Cleaned Output' : 'Unprocessed Preview');
+      } else if (mode === 'diff') {
+        els.beforeBadge.classList.remove('hidden');
+        els.beforeBadge.textContent = '40x PIXEL DELTA MAP';
+        els.afterBadge.classList.add('hidden');
+      }
+    }
+
+    function renderMetadataTable(item) {
+      const list = item.metadataFindings;
+      const isCleaned = Boolean(item.cleanedUrl);
+
+      els.metadataSummaryBadge.textContent = list.length === 0
+        ? '0 chunks found'
+        : `${list.length} tag${list.length > 1 ? 's' : ''} detected`;
+
+      if (list.length === 0) {
+        els.metadataTableBody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-6 px-4 text-center text-slate-500 dark:text-slate-400 font-sans text-xs">
+              No EXIF, XMP, or C2PA provenance headers detected in this container. Re-encoding still enforces a clean raster structure.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      els.metadataTableBody.innerHTML = list.map(entry => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">${entry.marker}</td>
+          <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${entry.category}</td>
+          <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400 max-w-[180px] sm:max-w-xs truncate">${entry.preview}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            ${
+              isCleaned
+                ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold">STRIPPED</span>'
+                : '<span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 font-bold">QUEUED</span>'
+            }
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. Event Wiring
+    // --------------------------------------------------------------------------
+    els.browseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      els.fileInput.click();
+    });
+    els.addMoreBtn.addEventListener('click', () => els.fileInput.click());
+    els.dropZone.addEventListener('click', () => els.fileInput.click());
+    els.fileInput.addEventListener('change', (e) => {
+      if (e.target.files?.length) {
+        ingestFiles(e.target.files);
+        e.target.value = '';
+      }
+    });
+
+    els.loadSampleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      generateSyntheticSample();
+    });
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      els.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        els.dropZone.classList.add('border-brand-600', 'bg-brand-50/40', 'dark:bg-brand-500/10');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evtName => {
+      els.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        els.dropZone.classList.remove('border-brand-600', 'bg-brand-50/40', 'dark:bg-brand-500/10');
+      });
+    });
+    els.dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer?.files?.length) ingestFiles(e.dataTransfer.files);
+    });
+
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const files = [];
+      for (const item of items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length > 0) ingestFiles(files);
+    });
+
+    els.clearAllBtn.addEventListener('click', () => {
+      AppState.items.forEach(item => {
+        URL.revokeObjectURL(item.originalUrl);
+        if (item.cleanedUrl) URL.revokeObjectURL(item.cleanedUrl);
+      });
+      AppState.items = [];
+      AppState.activeId = null;
+      renderAll();
+    });
+
+    // Preset buttons & reset
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+    els.resetPresetBtn.addEventListener('click', () => {
+      applyPreset('lossless');
+      els.suffixInput.value = '_clean';
+      showToast('Pipeline settings reset to Zero-Edit Strip.', 'info');
+    });
+
+    // Mode radio toggle
+    document.querySelectorAll('input[name="cleanMode"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const isPerturb = e.target.value === 'perturbation';
+        els.perturbationControls.classList.toggle('hidden', !isPerturb);
+      });
+    });
+
+    // Intensity slider
+    els.intensitySlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      const pct = (val * 0.2).toFixed(1);
+      const tag = val <= 5 ? 'Imperceptible' : (val <= 12 ? 'Low Impact' : 'Moderate');
+      els.intensityValueLabel.textContent = `${pct}% (${tag})`;
+    });
+
+    // Clean triggers
+    els.processCurrentBtn.addEventListener('click', handleCleanCurrent);
+    els.processAllBtn.addEventListener('click', handleCleanAll);
+    els.mobileCleanQuickBtn.addEventListener('click', handleCleanCurrent);
+
+    // Mobile bottom dock jump navigation
+    document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.jump);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // View mode buttons
+    document.querySelectorAll('.view-mode-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        AppState.viewMode = btn.dataset.view;
+        document.querySelectorAll('.view-mode-btn').forEach(b => {
+          b.className = 'view-mode-btn shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        });
+        btn.className = 'view-mode-btn shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs transition';
+
+        if (AppState.viewMode === 'diff') {
+          const item = AppState.items.find(i => i.id === AppState.activeId);
+          if (item) {
+            await ImageSanitizer.renderPixelDelta(item.originalUrl, item.cleanedUrl || item.originalUrl, els.diffCanvas);
+          }
+        }
+        applyComparisonLayout();
+      });
+    });
+
+    els.toggleCompareBtn.addEventListener('click', () => {
+      AppState.toggleShowingOriginal = !AppState.toggleShowingOriginal;
+      applyComparisonLayout();
+    });
+
+    // Interactive Split Slider (Mouse & Touch)
+    let isDraggingSplit = false;
+    const updateSplitFromClientX = (clientX) => {
+      const rect = els.comparisonStage.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      AppState.splitPercent = (relX / rect.width) * 100;
+      applyComparisonLayout();
+    };
+
+    els.comparisonStage.addEventListener('mousedown', (e) => {
+      if (AppState.viewMode !== 'split') return;
+      isDraggingSplit = true;
+      updateSplitFromClientX(e.clientX);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (isDraggingSplit) updateSplitFromClientX(e.clientX);
+    });
+    window.addEventListener('mouseup', () => { isDraggingSplit = false; });
+
+    els.comparisonStage.addEventListener('touchstart', (e) => {
+      if (AppState.viewMode !== 'split' || !e.touches[0]) return;
+      isDraggingSplit = true;
+      updateSplitFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (isDraggingSplit && e.touches[0]) updateSplitFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchend', () => { isDraggingSplit = false; });
+
+    // Single Download
+    els.downloadSingleBtn.addEventListener('click', () => {
+      const item = AppState.items.find(i => i.id === AppState.activeId);
+      if (!item || !item.cleanedBlob) return;
+      PlatformAdapter.triggerDownload(item.cleanedBlob, item.cleanedName);
+      showToast(`Exported ${item.cleanedName}`, 'success');
+    });
+
+    // Copy Cleaned Image to Clipboard (PNG converted for universal clipboard compatibility)
+    els.copyCleanImageBtn.addEventListener('click', async () => {
+      const item = AppState.items.find(i => i.id === AppState.activeId);
+      if (!item || !item.cleanedUrl) return;
+      try {
+        const img = await ImageSanitizer._loadImage(item.cleanedUrl);
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        const pngBlob = await new Promise(r => c.toBlob(r, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+        showToast('Clean image copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Clipboard image copy not supported in this browser; use Download instead.', 'warn');
+      }
+    });
+
+    // Export All Cleaned Images as Single ZIP Archive
+    els.downloadZipBtn.addEventListener('click', async () => {
+      const cleanedItems = AppState.items.filter(i => Boolean(i.cleanedBlob));
+      if (cleanedItems.length === 0) return;
+
+      if (typeof JSZip === 'undefined') {
+        // Sequential fallback if offline without JSZip
+        for (const item of cleanedItems) {
+          await PlatformAdapter.triggerDownload(item.cleanedBlob, item.cleanedName);
+          await new Promise(r => setTimeout(r, 180));
+        }
+        return;
+      }
+
+      const zip = new JSZip();
+      cleanedItems.forEach((item) => {
+        zip.file(item.cleanedName, item.cleanedBlob);
+      });
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      PlatformAdapter.triggerDownload(zipBlob, `MediaCleanStudio_Batch_${Date.now()}.zip`);
+      showToast(`Exported ${cleanedItems.length} clean files in ZIP archive.`, 'success');
+    });
+
+    // Copy Audit JSON Report using execCommand fallback
+    els.exportAuditJsonBtn.addEventListener('click', () => {
+      const item = AppState.items.find(i => i.id === AppState.activeId);
+      if (!item) return;
+      const report = JSON.stringify({
+        file: item.name,
+        dimensions: `${item.width}x${item.height}`,
+        originalBytes: item.originalSize,
+        cleanedBytes: item.cleanedSize,
+        psnrFidelity: item.psnrText || 'Unprocessed',
+        status: item.cleanedUrl ? 'SANITIZED_LOCAL' : 'PENDING',
+        metadataChunks: item.metadataFindings
+      }, null, 2);
+
+      const ta = document.createElement('textarea');
+      ta.value = report;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Audit JSON report copied to clipboard.', 'success');
+    });
+
+    // Light / Dark Mode Switcher (Starts in Light Mode)
+    els.themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      els.themeLabel.textContent = isDark ? 'Light' : 'Dark';
+    });
+
+    // Modals
+    els.privacyInfoBtn.addEventListener('click', () => els.privacyModal.classList.remove('hidden'));
+    els.planInfoBtn.addEventListener('click', () => els.privacyModal.classList.remove('hidden'));
+    els.closePrivacyModalBtn.addEventListener('click', () => els.privacyModal.classList.add('hidden'));
+    els.ackPrivacyModalBtn.addEventListener('click', () => els.privacyModal.classList.add('hidden'));
+    els.privacyModal.addEventListener('click', (e) => {
+      if (e.target === els.privacyModal) els.privacyModal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
